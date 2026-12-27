@@ -11,7 +11,7 @@ dependencies = [
   "datasentinel-connectors-base",
   "polars>=2.2,<3",
   "duckdb>=2.0,<3",
-  "pyarrow>=26,<27",
+  "pyarrow>=26,<28",
 ]
 
 [tool.hatch.build.targets.wheel]
