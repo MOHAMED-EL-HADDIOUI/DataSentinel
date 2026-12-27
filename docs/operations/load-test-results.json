@@ -1,0 +1,138 @@
+{
+  "single_worker": {
+    "started_at": "2026-12-20T21:06:47.385070+00:00",
+    "base_url": "http://127.0.0.1:8000",
+    "contract": {
+      "id": "fc11381a-6a7a-4312-bdfd-24a3e42faad7",
+      "name": "orders",
+      "asset": "orders.csv"
+    },
+    "runs_requested": 120,
+    "concurrency": 20,
+    "poll_interval_seconds": 0.25,
+    "note": "1 Celery worker process x concurrency 2; 120 runs",
+    "finished_at": "2026-12-20T21:07:05.788249+00:00",
+    "wall_seconds": 18.403,
+    "submitted_ok": 120,
+    "submit_errors": 0,
+    "terminal": 120,
+    "statuses": {
+      "SUCCEEDED": 120
+    },
+    "throughput_runs_per_second": 6.521,
+    "submit_latency_ms": {
+      "count": 120,
+      "min": 45.136,
+      "p50": 122.472,
+      "p95": 166.464,
+      "p99": 177.02,
+      "max": 182.985,
+      "mean": 121.631
+    },
+    "end_to_end_latency_ms": {
+      "count": 120,
+      "min": 2163.447,
+      "p50": 10092.548,
+      "p95": 16962.143,
+      "p99": 17403.817,
+      "max": 17686.538,
+      "mean": 10036.741
+    },
+    "queue_wait_ms": {
+      "count": 120,
+      "min": 1735.978,
+      "p50": 9484.866,
+      "p95": 16546.36,
+      "p99": 17057.124,
+      "max": 17292.761,
+      "mean": 9535.004
+    },
+    "execution_duration_ms": {
+      "count": 120,
+      "min": 216.659,
+      "p50": 239.061,
+      "p95": 265.537,
+      "p99": 308.323,
+      "max": 351.568,
+      "mean": 241.253
+    },
+    "check_results": {
+      "results_polled_runs": 120,
+      "summary_totals": {
+        "passed": 960,
+        "failed": 480,
+        "errors": 0,
+        "total": 1440
+      }
+    },
+    "errors": []
+  },
+  "two_workers": {
+    "started_at": "2026-12-20T21:07:37.937269+00:00",
+    "base_url": "http://127.0.0.1:8000",
+    "contract": {
+      "id": "fc11381a-6a7a-4312-bdfd-24a3e42faad7",
+      "name": "orders",
+      "asset": "orders.csv"
+    },
+    "runs_requested": 120,
+    "concurrency": 20,
+    "poll_interval_seconds": 0.25,
+    "note": "2 Celery worker processes x concurrency 2; 120 runs",
+    "finished_at": "2026-12-20T21:07:50.235538+00:00",
+    "wall_seconds": 12.298,
+    "submitted_ok": 120,
+    "submit_errors": 0,
+    "terminal": 120,
+    "statuses": {
+      "SUCCEEDED": 120
+    },
+    "throughput_runs_per_second": 9.758,
+    "submit_latency_ms": {
+      "count": 120,
+      "min": 65.515,
+      "p50": 122.691,
+      "p95": 158.095,
+      "p99": 184.948,
+      "max": 199.431,
+      "mean": 121.643
+    },
+    "end_to_end_latency_ms": {
+      "count": 120,
+      "min": 1754.194,
+      "p50": 6751.372,
+      "p95": 11120.466,
+      "p99": 11363.998,
+      "max": 11588.392,
+      "mean": 6714.358
+    },
+    "queue_wait_ms": {
+      "count": 120,
+      "min": 1176.852,
+      "p50": 6138.694,
+      "p95": 10569.593,
+      "p99": 10890.412,
+      "max": 11025.173,
+      "mean": 6119.212
+    },
+    "execution_duration_ms": {
+      "count": 120,
+      "min": 228.526,
+      "p50": 309.097,
+      "p95": 357.329,
+      "p99": 370.237,
+      "max": 376.552,
+      "mean": 311.303
+    },
+    "check_results": {
+      "results_polled_runs": 120,
+      "summary_totals": {
+        "passed": 960,
+        "failed": 480,
+        "errors": 0,
+        "total": 1440
+      }
+    },
+    "errors": []
+  }
+}

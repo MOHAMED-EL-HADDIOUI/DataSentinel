@@ -1,0 +1,117 @@
+[project]
+name = "datasentinel-workspace"
+version = "0.1.0"
+description = "DataSentinel — Open Data Quality & Observability Platform (workspace root)"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+  "apps/api",
+  "apps/worker",
+  "packages/domain",
+  "packages/application",
+  "packages/contracts",
+  "packages/engine",
+  "packages/profiler",
+  "packages/anomaly",
+  "packages/persistence",
+  "packages/observability",
+  "packages/outbound",
+  "packages/sdk",
+  "packages/connectors/base",
+  "packages/connectors/postgres",
+  "packages/connectors/mysql",
+  "packages/connectors/duckdb",
+  "packages/connectors/files",
+  "packages/connectors/sqlite",
+  "packages/connectors/s3",
+  "packages/connectors/factory",
+  "packages/integrations/openlineage",
+  "packages/integrations/dbt",
+  "packages/integrations/airflow",
+  "packages/integrations/dagster",
+  "packages/integrations/prefect",
+]
+
+[tool.uv.sources]
+datasentinel-domain = { workspace = true }
+datasentinel-application = { workspace = true }
+datasentinel-contracts = { workspace = true }
+datasentinel-engine = { workspace = true }
+datasentinel-profiler = { workspace = true }
+datasentinel-anomaly = { workspace = true }
+datasentinel-persistence = { workspace = true }
+datasentinel-observability = { workspace = true }
+datasentinel-outbound = { workspace = true }
+datasentinel-sdk = { workspace = true }
+datasentinel-connectors-base = { workspace = true }
+datasentinel-connectors-postgres = { workspace = true }
+datasentinel-connectors-mysql = { workspace = true }
+datasentinel-connectors-duckdb = { workspace = true }
+datasentinel-connectors-files = { workspace = true }
+datasentinel-connectors-factory = { workspace = true }
+datasentinel-connectors-s3 = { workspace = true }
+datasentinel-connectors-sqlite = { workspace = true }
+datasentinel-integrations-openlineage = { workspace = true }
+datasentinel-integrations-dbt = { workspace = true }
+datasentinel-integrations-airflow = { workspace = true }
+datasentinel-integrations-dagster = { workspace = true }
+datasentinel-integrations-prefect = { workspace = true }
+datasentinel-api = { workspace = true }
+datasentinel-worker = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2,<10",
+  "pytest-cov>=6,<8",
+  "pytest-timeout>=2.3",
+  "httpx>=0.29,<1",
+  "ruff>=0.17,<1",
+  "pyright>=1.1.414,<2",
+  "moto[s3,server]>=5,<6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["apps/web", "migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["B008", "RUF001", "RUF002", "RUF003", "RUF012", "E501", "UP042", "UP046", "UP047"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["datasentinel", "datasentinel_api", "datasentinel_worker"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+markers = [
+  "unit: fast pure unit tests (no infrastructure)",
+  "contract: connector and API contract tests",
+  "security: security-focused tests",
+  "integration: tests that require PostgreSQL and/or Valkey infrastructure",
+  "e2e: end-to-end tests against running services",
+  "architecture: static five-layer dependency and boundary checks",
+  "performance: benchmarks (not run in the default suite)",
+]
+timeout = 120
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+reportMissingTypeStubs = false
+include = ["apps/api", "apps/worker", "packages"]
+exclude = ["**/node_modules", "**/.venv", "apps/web"]
+
+[tool.coverage.run]
+source = ["apps", "packages"]
+branch = true

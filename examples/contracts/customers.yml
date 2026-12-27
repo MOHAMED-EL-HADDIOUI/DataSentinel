@@ -1,0 +1,56 @@
+version: 1
+asset:
+  source: files
+  name: customers.csv
+  owner: growth
+  tags: [customer, pii-free-sample]
+schedule:
+  mode: orchestrator
+checks:
+  - id: customers-id-not-null
+    type: not_null
+    column: customer_id
+    severity: critical
+
+  - id: customers-id-unique
+    type: unique
+    columns: [customer_id]
+    severity: critical
+
+  - id: customers-email-format
+    type: regex
+    column: email
+    pattern: '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,}$'
+    severity: error
+
+  - id: customers-country-valid
+    type: accepted_values
+    column: country
+    values: [DE, FR, GB, NL, ES, PL, SE]
+    severity: error
+
+  - id: customers-ltv-range
+    type: range
+    column: lifetime_value
+    min: 0
+    max: 10000
+    severity: warning
+
+  - id: customers-row-count
+    type: row_count
+    min_rows: 50
+    max_rows: 1000
+    severity: warning
+
+  - id: customers-email-length
+    type: string_length
+    column: email
+    min_length: 6
+    max_length: 254
+    severity: warning
+
+  - id: customers-active-boolean
+    type: column_type
+    column: is_active
+    types: [boolean]
+    severity: error

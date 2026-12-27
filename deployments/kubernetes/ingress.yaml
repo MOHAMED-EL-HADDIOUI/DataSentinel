@@ -1,0 +1,39 @@
+# Replace example.com hosts and the TLS secret before applying. Assumes an
+# ingress-nginx controller (or adapt ingressClassName for your controller).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: datasentinel
+  labels:
+    app.kubernetes.io/part-of: datasentinel
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 8m
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - datasentinel.example.com
+        - api.datasentinel.example.com
+      secretName: datasentinel-tls
+  rules:
+    - host: datasentinel.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 3000
+    - host: api.datasentinel.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 8000

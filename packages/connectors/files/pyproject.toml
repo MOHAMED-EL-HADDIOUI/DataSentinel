@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-connectors-files"
+version = "0.1.0"
+description = "Local CSV, Parquet and JSON Lines connector executed through DuckDB."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-connectors-base",
+  "datasentinel-connectors-duckdb",
+  "datasentinel-profiler",
+  "duckdb>=2.0,<3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_connectors_files"]

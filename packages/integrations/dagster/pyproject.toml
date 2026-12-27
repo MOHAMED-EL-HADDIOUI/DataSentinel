@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-integrations-dagster"
+version = "0.1.0"
+description = "Dagster asset-check helpers for DataSentinel contract validation."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-sdk",
+]
+
+[project.optional-dependencies]
+dagster = ["dagster>=1.9"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_integrations_dagster"]

@@ -1,0 +1,35 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^apps/web/lib/api/
+      - id: end-of-file-fixer
+        exclude: ^apps/web/lib/api/
+      - id: check-yaml
+        args: ["--allow-multiple-documents"]
+        exclude: ^apps/web/|^migrations/
+      - id: check-added-large-files
+        args: ["--maxkb=1500"]
+      - id: detect-private-key
+      - id: check-merge-conflict
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: web-typecheck
+        name: web typecheck
+        entry: bash -c 'pnpm --filter web typecheck'
+        language: system
+        pass_filenames: false
+        files: ^apps/web/.*\.(ts|tsx)$
+      - id: web-eslint
+        name: web eslint
+        entry: bash -c 'pnpm --filter web lint'
+        language: system
+        pass_filenames: false
+        files: ^apps/web/.*\.(ts|tsx)$

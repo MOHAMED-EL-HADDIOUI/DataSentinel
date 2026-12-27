@@ -1,0 +1,72 @@
+groups:
+  - name: datasentinel-slo
+    rules:
+      - alert: DataSentinelApiAvailabilitySlo
+        expr: |
+          sum(rate(datasentinel_api_requests_total{status=~"5.."}[5m]))
+          / clamp_min(sum(rate(datasentinel_api_requests_total[5m])), 1e-9) > 0.001
+        for: 5m
+        labels:
+          severity: warning
+          service: datasentinel-api
+        annotations:
+          summary: "DataSentinel API 5xx ratio above 0.1%"
+          description: "5xx responses exceeded the 99.9% availability SLO over the last 5 minutes."
+          runbook_url: "https://github.com/your-org/datasentinel/blob/main/docs/operations/runbook.md"
+      - alert: DataSentinelApiReadLatencySlo
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(datasentinel_api_request_duration_seconds_bucket{method="GET"}[5m])
+          )) > 0.3
+        for: 10m
+        labels:
+          severity: warning
+          service: datasentinel-api
+        annotations:
+          summary: "DataSentinel API read p95 latency above 300ms"
+          description: "GET request p95 latency stayed above the 300ms target for 10 minutes."
+          runbook_url: "https://github.com/your-org/datasentinel/blob/main/docs/operations/runbook.md"
+      - alert: DataSentinelApiWriteLatencySlo
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(datasentinel_api_request_duration_seconds_bucket{method!~"GET"}[5m])
+          )) > 0.7
+        for: 10m
+        labels:
+          severity: warning
+          service: datasentinel-api
+        annotations:
+          summary: "DataSentinel API write p95 latency above 700ms"
+          description: "Non-GET request p95 latency stayed above the 700ms target for 10 minutes."
+          runbook_url: "https://github.com/your-org/datasentinel/blob/main/docs/operations/runbook.md"
+      - alert: DataSentinelOutboxDeadLetters
+        expr: max(datasentinel_outbox_dead_letters) > 0
+        for: 0m
+        labels:
+          severity: warning
+          service: datasentinel-worker
+        annotations:
+          summary: "Dead-lettered outbox events require replay"
+          description: "At least one outbox event exhausted retries and is dead-lettered; inspect Settings/API dead-letters."
+          runbook_url: "https://github.com/your-org/datasentinel/blob/main/docs/operations/runbook.md"
+      - alert: DataSentinelQueueBacklog
+        expr: max(datasentinel_queue_depth) > 500
+        for: 5m
+        labels:
+          severity: warning
+          service: datasentinel-scheduler
+        annotations:
+          summary: "Outbox queue backlog above 500 events"
+          description: "Unpublished outbox events stayed above 500 for 5 minutes; check broker and worker health."
+          runbook_url: "https://github.com/your-org/datasentinel/blob/main/docs/operations/runbook.md"
+      - alert: DataSentinelNotificationFailures
+        expr: |
+          sum(rate(datasentinel_notifications_total{status=~"failed|circuit_open"}[10m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          service: datasentinel-worker
+        annotations:
+          summary: "Notification deliveries are failing or circuit-broken"
+          description: "Notification delivery failures or open circuit breakers were observed for 5 minutes."
+          runbook_url: "https://github.com/your-org/datasentinel/blob/main/docs/operations/runbook.md"

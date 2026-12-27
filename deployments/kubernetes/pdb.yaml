@@ -1,0 +1,39 @@
+# Keep at least one replica available during voluntary disruptions for multi-replica workloads.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api
+  labels:
+    app: datasentinel-api
+    app.kubernetes.io/part-of: datasentinel
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: datasentinel-api
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web
+  labels:
+    app: datasentinel-web
+    app.kubernetes.io/part-of: datasentinel
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: datasentinel-web
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: worker
+  labels:
+    app: datasentinel-worker
+    app.kubernetes.io/part-of: datasentinel
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: datasentinel-worker

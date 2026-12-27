@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-anomaly"
+version = "0.1.0"
+description = "Statistical baselines and anomaly detection (rolling median/MAD, IQR fallback, PSI, JS divergence)."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_anomaly"]

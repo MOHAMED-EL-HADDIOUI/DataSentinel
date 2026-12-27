@@ -1,0 +1,288 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  NODE_VERSION: "22"
+
+jobs:
+  backend:
+    name: Backend — lint, types, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: datasentinel
+          POSTGRES_PASSWORD: datasentinel
+          POSTGRES_DB: datasentinel
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U datasentinel -d datasentinel"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: rootpw
+          MYSQL_DATABASE: datasentinel_mysql_source
+          MYSQL_USER: datasentinel
+          MYSQL_PASSWORD: datasentinel
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -prootpw --silent"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      valkey:
+        image: valkey/valkey:9-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://datasentinel:datasentinel@localhost:5432/datasentinel
+      MYSQL_TEST_HOST: 127.0.0.1
+      MYSQL_TEST_PORT: "3306"
+      MYSQL_TEST_DATABASE: datasentinel_mysql_source
+      MYSQL_TEST_USER: datasentinel
+      MYSQL_TEST_PASSWORD: datasentinel
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/1
+      SESSION_SECRET: ci-session-secret-not-for-production-use
+      DATASENTINEL_ALLOW_PRIVATE_SOURCE_HOSTS: "true"
+      DATASENTINEL_ALLOWED_FILE_ROOTS: examples/sample-data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: Install Python workspace
+        run: uv sync --all-packages --frozen
+      - name: Check version consistency
+        run: uv run python scripts/check_versions.py
+      - name: Ruff format check
+        run: uv run ruff format --check .
+      - name: Ruff lint
+        run: uv run ruff check .
+      - name: Pyright
+        run: uv run pyright
+      - name: Prepare demo databases and schema
+        run: |
+          cp .env.example .env
+          sed -i "s#DATABASE_URL=.*#DATABASE_URL=${DATABASE_URL}#" .env
+          sed -i "s#SESSION_SECRET=.*#SESSION_SECRET=${SESSION_SECRET}#" .env
+          echo "DATASENTINEL_ENCRYPTION_KEY=$(uv run python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> .env
+          uv run alembic upgrade head
+          uv run python examples/generate_sample_data.py
+          uv run python scripts/load_demo_postgres.py
+      - name: Run tests (unit, contract, integration, security, e2e)
+        run: uv run pytest -q --cov --cov-report=term --cov-fail-under=85
+      - name: Verify OpenAPI snapshot matches API
+        run: |
+          uv run python scripts/export_openapi.py
+          git diff --exit-code apps/web/lib/api/openapi.json
+      - name: Build all workspace wheels
+        run: uv build --all-packages --out-dir dist
+
+  frontend:
+    name: Frontend — lint, types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Generated client is up to date
+        run: |
+          pnpm --filter web generate:api
+          git diff --exit-code apps/web/lib/api/schema.d.ts
+      - run: pnpm --filter web format:check
+      - run: pnpm --filter web lint
+      - run: pnpm --filter web typecheck
+      - run: pnpm --filter web test
+      - run: pnpm --filter web build
+
+  e2e:
+    name: End-to-end (API + worker + web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [backend, frontend]
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: datasentinel
+          POSTGRES_PASSWORD: datasentinel
+          POSTGRES_DB: datasentinel
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U datasentinel -d datasentinel"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      valkey:
+        image: valkey/valkey:9-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://datasentinel:datasentinel@localhost:5432/datasentinel
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/1
+      SESSION_SECRET: ci-session-secret-not-for-production-use
+      DATASENTINEL_ALLOW_PRIVATE_SOURCE_HOSTS: "true"
+      DATASENTINEL_ALLOWED_FILE_ROOTS: examples/sample-data
+      DATASENTINEL_API_INTERNAL_URL: http://127.0.0.1:8000
+      NEXT_PUBLIC_API_BASE_URL: /api/backend
+      E2E_BASE_URL: http://127.0.0.1:3000
+      DATASENTINEL_LOG_DIR: /tmp
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: uv sync --all-packages --frozen
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Prepare database and seed demo data
+        run: |
+          cp .env.example .env
+          sed -i "s#DATABASE_URL=.*#DATABASE_URL=${DATABASE_URL}#" .env
+          sed -i "s#SESSION_SECRET=.*#SESSION_SECRET=${SESSION_SECRET}#" .env
+          echo "DATASENTINEL_ENCRYPTION_KEY=$(uv run python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> .env
+          uv run alembic upgrade head
+          uv run python examples/generate_sample_data.py
+          uv run python scripts/load_demo_postgres.py
+      - name: Start API, worker, beat and web
+        run: |
+          nohup .venv/bin/uvicorn datasentinel_api.main:create_app --factory --host 127.0.0.1 --port 8000 > /tmp/api.log 2>&1 &
+          nohup .venv/bin/celery -A datasentinel_worker.celery_app:celery_app worker -Q datasentinel --loglevel=INFO --concurrency=2 > /tmp/worker.log 2>&1 &
+          nohup .venv/bin/celery -A datasentinel_worker.celery_app:celery_app beat --loglevel=INFO --schedule=/tmp/celerybeat-schedule > /tmp/beat.log 2>&1 &
+          pnpm --filter web build
+          scripts/web-services.sh start
+          for _ in $(seq 1 40); do curl -sf http://127.0.0.1:8000/health/ready >/dev/null && curl -sf http://127.0.0.1:3000/login >/dev/null && break; sleep 1; done
+          uv run python scripts/seed_demo.py --with-postgres
+          sleep 3
+      - name: Run Playwright
+        run: pnpm --filter web e2e
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-logs
+          path: |
+            /tmp/api.log
+            /tmp/worker.log
+            /tmp/beat.log
+            /tmp/web.log
+            apps/web/test-results
+
+  security:
+    name: Security — audits, secrets, licenses, SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - name: Install Python workspace
+        run: uv sync --all-packages --frozen
+      - name: Export Python requirements for audit
+        run: uv export --all-packages --no-hashes --no-emit-workspace --no-emit-project --format requirements-txt -o "${RUNNER_TEMP}/requirements-audit.txt"
+      - name: pip-audit
+        run: uvx pip-audit -r "${RUNNER_TEMP}/requirements-audit.txt"
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+      - name: pnpm audit
+        run: pnpm audit --audit-level high
+      - name: Secret scan
+        run: uv run python scripts/check_secrets.py
+      - name: License audit
+        run: uv run python scripts/license_audit.py
+      - name: Check version consistency
+        run: uv run python scripts/check_versions.py
+      - name: Generate CycloneDX SBOM
+        run: uv run python scripts/generate_sbom.py --output sbom-python.json
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-python
+          path: sbom-python.json
+
+  docker:
+    name: Docker image builds and scans
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build API/worker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployments/docker/api.Dockerfile
+          push: false
+          load: true
+          tags: datasentinel-api:ci
+      - name: Scan API/worker image with Trivy
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: datasentinel-api:ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployments/docker/web.Dockerfile
+          push: false
+          load: true
+          tags: datasentinel-web:ci
+      - name: Scan web image with Trivy
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: datasentinel-web:ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH

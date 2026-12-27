@@ -1,0 +1,5 @@
+packages:
+  - "apps/web"
+minimumReleaseAgeExclude:
+  - "@uiw/codemirror-extensions-basic-setup@4.25.15"
+  - "@uiw/react-codemirror@4.25.15"

@@ -1,0 +1,30 @@
+{
+  "metadata": { "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json", "project_name": "demo" },
+  "nodes": {
+    "model.demo.raw_orders": {
+      "resource_type": "model", "database": "analytics", "schema": "analytics", "name": "orders", "alias": "orders",
+      "depends_on": { "nodes": ["source.demo.raw.orders"] }, "config": { "materialized": "table" }
+    },
+    "model.demo.fct_orders": {
+      "resource_type": "model", "database": "analytics", "schema": "marts", "name": "fct_orders", "alias": "fct_orders",
+      "depends_on": { "nodes": ["model.demo.raw_orders"] }, "config": { "materialized": "table" }
+    },
+    "test.demo.not_null_orders_status": {
+      "resource_type": "test", "database": "analytics", "schema": "analytics", "name": "not_null_orders_status",
+      "depends_on": { "nodes": ["model.demo.raw_orders"] },
+      "test_metadata": { "name": "not_null", "kwargs": { "column_name": "status", "model": "orders" } },
+      "config": { "severity": "ERROR" }
+    },
+    "test.demo.accepted_values_orders_status": {
+      "resource_type": "test", "database": "analytics", "schema": "analytics", "name": "accepted_values_orders_status",
+      "depends_on": { "nodes": ["model.demo.raw_orders"] },
+      "test_metadata": { "name": "accepted_values", "kwargs": { "column_name": "status", "model": "orders" } },
+      "config": { "severity": "WARN" }
+    }
+  },
+  "sources": {
+    "source.demo.raw.orders": {
+      "resource_type": "source", "database": "analytics", "schema": "raw", "name": "orders", "identifier": "raw_orders"
+    }
+  }
+}

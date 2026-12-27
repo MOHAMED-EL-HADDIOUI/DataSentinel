@@ -1,0 +1,255 @@
+{
+  "generated_at": "2026-12-20T21:16:01.006319+00:00",
+  "hardware": {
+    "platform": "Linux-6.18.60-instabox-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "cpu_model": "AMD EPYC",
+    "cpu_count": 4,
+    "memory_total_gb": 7.78
+  },
+  "versions": {
+    "duckdb": "2.0.1",
+    "polars": "2.2.0",
+    "pyarrow": "26.0.1",
+    "sqlalchemy": "2.1.10"
+  },
+  "sizes": [
+    10000,
+    100000,
+    1000000
+  ],
+  "workdir": "/data/tmp/opencode/bench-run",
+  "profiling": [
+    {
+      "engine": "duckdb (database file)",
+      "rows": 10000,
+      "elapsed_seconds": 0.028,
+      "peak_rss_mb": 145.6,
+      "rss_delta_mb": 5.2,
+      "profiled_rows": 10000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 0.51
+    },
+    {
+      "engine": "parquet (DuckDB scan)",
+      "rows": 10000,
+      "elapsed_seconds": 0.025,
+      "peak_rss_mb": 145.6,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 10000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 0.14
+    },
+    {
+      "engine": "csv (DuckDB scan)",
+      "rows": 10000,
+      "elapsed_seconds": 0.141,
+      "peak_rss_mb": 152.8,
+      "rss_delta_mb": 7.2,
+      "profiled_rows": 10000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 0.52
+    },
+    {
+      "engine": "parquet (Polars engine)",
+      "rows": 10000,
+      "elapsed_seconds": 0.032,
+      "peak_rss_mb": 174.3,
+      "rss_delta_mb": 21.5,
+      "profiled_rows": 10000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 0.14
+    },
+    {
+      "engine": "duckdb (database file)",
+      "rows": 100000,
+      "elapsed_seconds": 0.043,
+      "peak_rss_mb": 204.7,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 100000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 0.76
+    },
+    {
+      "engine": "parquet (DuckDB scan)",
+      "rows": 100000,
+      "elapsed_seconds": 0.047,
+      "peak_rss_mb": 204.7,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 100000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 1.36
+    },
+    {
+      "engine": "csv (DuckDB scan)",
+      "rows": 100000,
+      "elapsed_seconds": 0.279,
+      "peak_rss_mb": 204.7,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 100000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 5.37
+    },
+    {
+      "engine": "parquet (Polars engine)",
+      "rows": 100000,
+      "elapsed_seconds": 0.039,
+      "peak_rss_mb": 204.7,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 100000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 1.36
+    },
+    {
+      "engine": "duckdb (database file)",
+      "rows": 1000000,
+      "elapsed_seconds": 0.119,
+      "peak_rss_mb": 348.4,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 1000000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 4.51
+    },
+    {
+      "engine": "parquet (DuckDB scan)",
+      "rows": 1000000,
+      "elapsed_seconds": 0.135,
+      "peak_rss_mb": 348.4,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 1000000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 13.61
+    },
+    {
+      "engine": "csv (DuckDB scan)",
+      "rows": 1000000,
+      "elapsed_seconds": 0.553,
+      "peak_rss_mb": 399.4,
+      "rss_delta_mb": 51.0,
+      "profiled_rows": 1000000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 54.69
+    },
+    {
+      "engine": "parquet (Polars engine)",
+      "rows": 1000000,
+      "elapsed_seconds": 0.111,
+      "peak_rss_mb": 399.4,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 1000000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL",
+      "input_size_mb": 13.61
+    },
+    {
+      "engine": "parquet SAMPLE 10%",
+      "rows": 1000000,
+      "elapsed_seconds": 0.071,
+      "peak_rss_mb": 399.4,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 100042,
+      "columns": 6,
+      "is_exact": false,
+      "strategy": "SAMPLE"
+    },
+    {
+      "engine": "postgres (SQL pushdown)",
+      "rows": 10000,
+      "elapsed_seconds": 0.037,
+      "peak_rss_mb": 399.4,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 10000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL"
+    },
+    {
+      "engine": "postgres (SQL pushdown)",
+      "rows": 100000,
+      "elapsed_seconds": 0.203,
+      "peak_rss_mb": 399.4,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 100000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL"
+    },
+    {
+      "engine": "postgres (SQL pushdown)",
+      "rows": 1000000,
+      "elapsed_seconds": 3.473,
+      "peak_rss_mb": 399.4,
+      "rss_delta_mb": 0.0,
+      "profiled_rows": 1000000,
+      "columns": 6,
+      "is_exact": true,
+      "strategy": "FULL"
+    }
+  ],
+  "postgres_version": "18.7",
+  "api": [
+    {
+      "endpoint": "GET /api/v1/assets",
+      "iterations": 200,
+      "p50_ms": 3.12,
+      "p95_ms": 4.48,
+      "p99_ms": 6.58,
+      "max_ms": 14.07
+    },
+    {
+      "endpoint": "GET /api/v1/runs?limit=20",
+      "iterations": 200,
+      "p50_ms": 3.21,
+      "p95_ms": 4.23,
+      "p99_ms": 4.92,
+      "max_ms": 5.07
+    },
+    {
+      "endpoint": "GET /api/v1/incidents",
+      "iterations": 200,
+      "p50_ms": 3.14,
+      "p95_ms": 5.07,
+      "p99_ms": 5.76,
+      "max_ms": 6.0
+    },
+    {
+      "endpoint": "GET /api/v1/overview",
+      "iterations": 100,
+      "p50_ms": 6.9,
+      "p95_ms": 9.38,
+      "p99_ms": 10.27,
+      "max_ms": 11.94
+    },
+    {
+      "endpoint": "POST /api/v1/contracts/validate",
+      "iterations": 100,
+      "p50_ms": 7.4,
+      "p95_ms": 8.45,
+      "p99_ms": 9.32,
+      "max_ms": 9.91
+    }
+  ]
+}

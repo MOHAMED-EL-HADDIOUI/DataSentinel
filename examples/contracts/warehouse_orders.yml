@@ -1,0 +1,55 @@
+version: 1
+asset:
+  source: warehouse
+  name: analytics.orders
+  owner: data-platform
+  tags: [finance, warehouse]
+schedule:
+  mode: orchestrator
+checks:
+  - id: wh-orders-id-unique
+    type: unique
+    columns: [order_id]
+    severity: critical
+
+  - id: wh-orders-status-valid
+    type: accepted_values
+    column: status
+    values: [pending, paid, shipped, delivered, cancelled]
+    severity: error
+
+  - id: wh-orders-total-positive
+    type: min_value
+    column: total_amount
+    min: 0
+    severity: error
+
+  - id: wh-orders-created-freshness
+    type: freshness
+    column: created_at
+    max_delay: 7d
+    severity: warning
+
+  - id: wh-orders-row-count
+    type: row_count
+    min_rows: 500
+    severity: error
+
+  - id: wh-orders-id-type
+    type: column_type
+    column: order_id
+    types: [integer]
+    severity: error
+
+  - id: wh-orders-schema-allowlist
+    type: column_set
+    mode: allowlist
+    columns: [order_id, customer_id, status, total_amount, currency, created_at, shipped_at]
+    severity: warning
+
+  - id: wh-orders-currency-length
+    type: string_length
+    column: currency
+    min_length: 3
+    max_length: 3
+    severity: warning

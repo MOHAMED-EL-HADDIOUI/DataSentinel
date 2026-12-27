@@ -1,0 +1,15 @@
+{
+  "name": "datasentinel",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "build:web": "pnpm --filter web build",
+    "lint:web": "pnpm --filter web lint",
+    "typecheck:web": "pnpm --filter web typecheck",
+    "test:web": "pnpm --filter web test",
+    "e2e:web": "pnpm --filter web e2e",
+    "generate:api": "pnpm --filter web generate:api"
+  }
+}

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-connectors-factory"
+version = "0.1.0"
+description = "Concrete connector provider wiring ports to PostgreSQL, MySQL, DuckDB, SQLite and local-file connectors."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-application",
+  "datasentinel-connectors-base",
+  "datasentinel-connectors-postgres",
+  "datasentinel-connectors-mysql",
+  "datasentinel-connectors-duckdb",
+  "datasentinel-connectors-files",
+  "datasentinel-connectors-sqlite",
+  "datasentinel-connectors-s3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_connectors_factory"]

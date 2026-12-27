@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-api"
+version = "0.1.0"
+description = "DataSentinel FastAPI control plane."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-application",
+  "datasentinel-persistence",
+  "datasentinel-observability",
+  "datasentinel-outbound",
+  "datasentinel-connectors-postgres",
+  "datasentinel-connectors-mysql",
+  "datasentinel-connectors-duckdb",
+  "datasentinel-connectors-files",
+  "datasentinel-connectors-factory",
+  "datasentinel-integrations-openlineage",
+  "datasentinel-integrations-dbt",
+  "fastapi>=0.168,<1",
+  "uvicorn[standard]>=0.58,<1",
+  "pydantic>=2.14,<3",
+  "pydantic-settings>=2.10,<3",
+  "email-validator>=2.4,<3",
+  "opentelemetry-instrumentation-fastapi>=0.59,<1",
+  "redis>=6.4,<8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_api"]

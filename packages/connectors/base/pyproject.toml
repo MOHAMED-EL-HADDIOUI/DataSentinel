@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-connectors-base"
+version = "0.1.0"
+description = "Connector protocol, shared models, SQL dialect helpers and allowlisted rule SQL compiler."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-domain",
+  "datasentinel-contracts",
+  "pydantic>=2.14,<3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_connectors_base"]

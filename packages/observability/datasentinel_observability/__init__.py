@@ -1,0 +1,58 @@
+"""Observability helpers: structured logging, Prometheus metrics, OpenTelemetry."""
+
+from datasentinel_observability.logging import configure_logging, get_logger
+from datasentinel_observability.metrics import (
+    API_REQUEST_DURATION,
+    API_REQUESTS_TOTAL,
+    CHECKS_DURATION,
+    CHECKS_TOTAL,
+    CONNECTOR_ERRORS_TOTAL,
+    DB_POOL_CONNECTIONS,
+    NOTIFICATIONS_TOTAL,
+    OUTBOX_DEAD_LETTERS,
+    QUEUE_DEPTH,
+    RUN_DURATION,
+    RUNS_TOTAL,
+    WORKER_TASKS_ACTIVE,
+    metrics_payload,
+    record_check_outcome,
+    record_connector_error,
+    record_notification,
+    record_run,
+    record_run_duration,
+    set_db_pool_metrics,
+    set_worker_tasks_active,
+)
+from datasentinel_observability.telemetry import (
+    current_traceparent,
+    extract_trace_context,
+    setup_tracing,
+)
+
+__all__ = [
+    "API_REQUESTS_TOTAL",
+    "API_REQUEST_DURATION",
+    "CHECKS_DURATION",
+    "CHECKS_TOTAL",
+    "CONNECTOR_ERRORS_TOTAL",
+    "DB_POOL_CONNECTIONS",
+    "NOTIFICATIONS_TOTAL",
+    "OUTBOX_DEAD_LETTERS",
+    "QUEUE_DEPTH",
+    "RUNS_TOTAL",
+    "RUN_DURATION",
+    "WORKER_TASKS_ACTIVE",
+    "configure_logging",
+    "current_traceparent",
+    "extract_trace_context",
+    "get_logger",
+    "metrics_payload",
+    "record_check_outcome",
+    "record_connector_error",
+    "record_notification",
+    "record_run",
+    "record_run_duration",
+    "set_db_pool_metrics",
+    "set_worker_tasks_active",
+    "setup_tracing",
+]

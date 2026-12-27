@@ -1,0 +1,51 @@
+version: 1
+asset:
+  source: support
+  name: support_tickets
+  owner: customer-support
+  tags: [support, sqlite]
+  description: Synthetic support tickets stored in the demo SQLite database.
+schedule:
+  mode: orchestrator
+checks:
+  - id: support-tickets-id-unique
+    type: unique
+    columns: [ticket_id]
+    severity: critical
+
+  - id: support-tickets-agent-ref
+    type: referential_integrity
+    column: agent_id
+    references_asset: support_agents
+    references_column: agent_id
+    severity: error
+
+  - id: support-tickets-status-valid
+    type: accepted_values
+    column: status
+    values: [open, pending, resolved, closed]
+    severity: error
+
+  - id: support-tickets-priority-valid
+    type: accepted_values
+    column: priority
+    values: [low, medium, high, urgent]
+    severity: warning
+
+  - id: support-tickets-resolution-range
+    type: range
+    column: resolution_minutes
+    min: 0
+    max: 1440
+    severity: warning
+
+  - id: support-tickets-opened-at
+    type: date_parseable
+    column: opened_at
+    target: timestamp
+    severity: warning
+
+  - id: support-tickets-row-count
+    type: row_count
+    min_rows: 20
+    severity: warning

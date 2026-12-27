@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: datasentinel-config
+  labels:
+    app.kubernetes.io/part-of: datasentinel
+data:
+  APP_ENV: production
+  LOG_LEVEL: INFO
+  # Replace with your public URLs before applying.
+  PUBLIC_BASE_URL: https://datasentinel.example.com
+  API_BASE_URL: https://api.datasentinel.example.com
+  CORS_ORIGINS: https://datasentinel.example.com
+  CELERY_BROKER_URL: redis://valkey:6379/0
+  CELERY_RESULT_BACKEND: redis://valkey:6379/1
+  RATE_LIMIT_BACKEND: valkey
+  RATE_LIMIT_REDIS_URL: redis://valkey:6379/2
+  DATASENTINEL_ALLOW_PRIVATE_SOURCE_HOSTS: "false"
+  DATASENTINEL_ALLOWED_FILE_ROOTS: /tmp/datasentinel
+  DATASENTINEL_API_INTERNAL_URL: http://api:8000
+  NEXT_PUBLIC_API_BASE_URL: /api/backend
+  OTEL_SERVICE_NAME: datasentinel-api
+  RUN_MAX_ATTEMPTS: "3"
+  RUN_STUCK_AFTER_SECONDS: "300"
+  NOTIFICATION_TIMEOUT_SECONDS: "10"

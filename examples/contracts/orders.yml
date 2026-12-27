@@ -1,0 +1,87 @@
+version: 1
+asset:
+  source: files
+  name: orders.csv
+  owner: data-platform
+  tags: [finance, critical]
+  description: Synthetic order records used by the DataSentinel demo (contains intentional defects).
+schedule:
+  mode: orchestrator
+checks:
+  - id: orders-id-not-null
+    type: not_null
+    column: order_id
+    severity: critical
+    remediation: Reject order rows without an order_id at ingestion and backfill from the source system.
+
+  - id: orders-id-unique
+    type: unique
+    columns: [order_id]
+    severity: critical
+
+  - id: orders-status-valid
+    type: accepted_values
+    column: status
+    values: [pending, paid, shipped, delivered, cancelled]
+    severity: error
+
+  - id: orders-total-positive
+    type: min_value
+    column: total_amount
+    min: 0
+    severity: error
+    remediation: Check refund/credit-note rows; they should not be written to orders.
+
+  - id: orders-currency-format
+    type: regex
+    column: currency
+    pattern: '^[A-Z]{3}$'
+    severity: warning
+
+  - id: orders-freshness
+    type: freshness
+    column: created_at
+    max_delay: 7d
+    severity: warning
+
+  - id: orders-row-count
+    type: row_count
+    min_rows: 100
+    severity: error
+
+  - id: orders-id-type
+    type: column_type
+    column: order_id
+    types: [integer]
+    severity: error
+
+  - id: orders-schema-allowlist
+    type: column_set
+    mode: allowlist
+    columns: [order_id, customer_id, status, total_amount, currency, created_at, shipped_at]
+    severity: warning
+
+  - id: orders-customer-domain
+    type: sql_predicate
+    predicate: '"customer_id" IS NULL OR ("customer_id" >= 1 AND "customer_id" <= 80)'
+    severity: warning
+    description: Customer references must fall inside the known customer id range.
+
+  - id: orders-volume-anomaly
+    type: row_count_anomaly
+    baseline:
+      strategy: rolling_median_mad
+      lookback_runs: 14
+      min_history: 4
+      sensitivity: 3.5
+    severity: warning
+
+  - id: orders-customer-null-drift
+    type: null_rate_anomaly
+    column: customer_id
+    baseline:
+      strategy: rolling_median_mad
+      lookback_runs: 14
+      min_history: 4
+      sensitivity: 3.5
+    severity: warning

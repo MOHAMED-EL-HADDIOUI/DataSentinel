@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-outbound"
+version = "0.1.0"
+description = "Pinned-IP outbound HTTP and SMTP adapters for notifications and invitations."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-application",
+  "httpcore>=1.0,<2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_outbound"]

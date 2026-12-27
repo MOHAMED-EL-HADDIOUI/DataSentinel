@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-persistence"
+version = "0.1.0"
+description = "SQLAlchemy 2.1 models, repositories and unit-of-work adapters for PostgreSQL."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-application",
+  "datasentinel-domain",
+  "sqlalchemy>=2.1,<2.2",
+  "alembic>=1.20,<2",
+  "psycopg[binary]>=3.3,<4",
+  "opentelemetry-api>=1.46,<2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_persistence"]

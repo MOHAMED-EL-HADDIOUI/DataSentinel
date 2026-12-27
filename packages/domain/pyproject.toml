@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-domain"
+version = "0.1.0"
+description = "Pure domain model: enums, RBAC, state machines, incident fingerprints."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_domain"]

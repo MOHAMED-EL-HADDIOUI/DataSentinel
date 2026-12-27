@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-profiler"
+version = "0.1.0"
+description = "Profile metric definitions and SQL pushdown builders for relational connectors."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-connectors-base",
+  "polars>=2.2,<3",
+  "duckdb>=2.0,<3",
+  "pyarrow>=26,<27",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_profiler"]

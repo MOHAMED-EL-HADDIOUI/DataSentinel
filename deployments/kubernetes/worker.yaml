@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels:
+    app: datasentinel-worker
+    app.kubernetes.io/part-of: datasentinel
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: datasentinel-worker
+  template:
+    metadata:
+      labels:
+        app: datasentinel-worker
+        app.kubernetes.io/part-of: datasentinel
+    spec:
+      serviceAccountName: datasentinel
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: ghcr.io/your-org/datasentinel-api:0.1.0
+          command:
+            - celery
+            - -A
+            - datasentinel_worker.celery_app:celery_app
+            - worker
+            - -Q
+            - datasentinel
+            - --loglevel=INFO
+            - --concurrency=2
+          envFrom:
+            - configMapRef:
+                name: datasentinel-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: DATABASE_URL_APP
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: SESSION_SECRET
+            - name: DATASENTINEL_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: DATASENTINEL_ENCRYPTION_KEY
+            - name: DATASENTINEL_METRICS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: DATASENTINEL_METRICS_TOKEN
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - celery -A datasentinel_worker.celery_app:celery_app inspect ping -d celery@$HOSTNAME --timeout 5 | grep -q pong
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

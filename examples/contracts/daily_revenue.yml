@@ -1,0 +1,52 @@
+version: 1
+asset:
+  source: analytics
+  name: main.daily_revenue
+  owner: finance
+  tags: [finance, duckdb]
+schedule:
+  mode: orchestrator
+checks:
+  - id: revenue-day-not-null
+    type: not_null
+    column: day
+    severity: critical
+
+  - id: revenue-region-valid
+    type: accepted_values
+    column: region
+    values: [emea, amer, apac]
+    severity: error
+
+  - id: revenue-range
+    type: range
+    column: revenue
+    min: 0
+    max: 10000
+    severity: error
+
+  - id: revenue-orders-positive
+    type: min_value
+    column: orders
+    min: 0
+    severity: error
+
+  - id: revenue-row-count
+    type: row_count
+    min_rows: 90
+    severity: warning
+
+  - id: revenue-schema-allowlist
+    type: column_set
+    mode: allowlist
+    columns: [day, region, revenue, orders]
+    severity: warning
+
+  - id: revenue-volume-anomaly
+    type: row_count_anomaly
+    baseline:
+      strategy: rolling_median_mad
+      lookback_runs: 20
+      min_history: 5
+      sensitivity: 3.5
+    severity: warning

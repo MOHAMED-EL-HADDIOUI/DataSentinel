@@ -1,0 +1,41 @@
+version: 1
+asset:
+  source: parquet_files
+  name: events.parquet
+  owner: product-analytics
+  tags: [events]
+schedule:
+  mode: orchestrator
+checks:
+  - id: events-id-not-null
+    type: not_null
+    column: event_id
+    severity: critical
+
+  - id: events-id-unique
+    type: unique
+    columns: [event_id]
+    severity: critical
+
+  - id: events-type-valid
+    type: accepted_values
+    column: event_type
+    values: [page_view, add_to_cart, checkout_started, purchase]
+    severity: error
+
+  - id: events-amount-positive
+    type: min_value
+    column: amount
+    min: 0
+    severity: error
+
+  - id: events-freshness
+    type: freshness
+    column: occurred_at
+    max_delay: 7d
+    severity: warning
+
+  - id: events-row-count
+    type: row_count
+    min_rows: 1000
+    severity: error

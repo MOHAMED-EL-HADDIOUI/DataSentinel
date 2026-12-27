@@ -1,0 +1,8 @@
+{
+  "results": [
+    { "unique_id": "model.demo.raw_orders", "status": "success", "execution_time": 2.18, "failures": 0 },
+    { "unique_id": "model.demo.fct_orders", "status": "success", "execution_time": 1.42, "failures": 0 },
+    { "unique_id": "test.demo.not_null_orders_status", "status": "pass", "execution_time": 0.31, "failures": 0 },
+    { "unique_id": "test.demo.accepted_values_orders_status", "status": "fail", "execution_time": 0.28, "failures": 1, "message": "Got 1 result, configured to fail if != 0" }
+  ]
+}

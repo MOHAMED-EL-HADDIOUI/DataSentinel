@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: datasentinel
+  labels:
+    app.kubernetes.io/part-of: datasentinel
+    # Postgres/Valkey official images do not meet the restricted profile; the
+    # DataSentinel application deployments set restricted-style securityContexts.
+    pod-security.kubernetes.io/enforce: baseline

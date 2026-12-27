@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-connectors-mysql"
+version = "0.1.0"
+description = "MySQL connector with SQL pushdown profiling and checks."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-connectors-base",
+  "datasentinel-domain",
+  "datasentinel-profiler",
+  "pymysql[rsa]>=1.2,<2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_connectors_mysql"]

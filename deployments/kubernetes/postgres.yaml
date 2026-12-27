@@ -1,0 +1,104 @@
+# Single-node PostgreSQL for evaluation/small teams. For production prefer a
+# managed PostgreSQL service and point DATABASE_URL (migration owner) /
+# DATABASE_URL_APP (runtime role) in datasentinel-secrets at it; remove this
+# StatefulSet from kustomization.yaml when using managed Postgres. The initdb
+# ConfigMap creates the least-privilege datasentinel_app runtime role on a new
+# PVC; existing PVCs need deployments/postgres/init-app-role.sh run once.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app: datasentinel-postgres
+    app.kubernetes.io/part-of: datasentinel
+spec:
+  selector:
+    app: datasentinel-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    app: datasentinel-postgres
+    app.kubernetes.io/part-of: datasentinel
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: datasentinel-postgres
+  template:
+    metadata:
+      labels:
+        app: datasentinel-postgres
+        app.kubernetes.io/part-of: datasentinel
+    spec:
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: postgres
+          image: postgres:18-alpine
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: datasentinel
+            - name: POSTGRES_DB
+              value: datasentinel
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: POSTGRES_PASSWORD
+            - name: DATASENTINEL_APP_DB_USER
+              value: datasentinel_app
+            - name: DATASENTINEL_APP_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: POSTGRES_APP_PASSWORD
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U datasentinel -d datasentinel"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U datasentinel -d datasentinel"]
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql
+            - name: initdb
+              mountPath: /docker-entrypoint-initdb.d/10-datasentinel-app-role.sh
+              subPath: 10-datasentinel-app-role.sh
+              readOnly: true
+      volumes:
+        - name: initdb
+          configMap:
+            name: datasentinel-postgres-initdb
+            defaultMode: 0555
+  volumeClaimTemplates:
+    - metadata:
+        name: pgdata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi

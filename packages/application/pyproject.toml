@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-application"
+version = "0.1.0"
+description = "Application use cases, ports, DTOs and orchestration services."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-domain",
+  "datasentinel-contracts",
+  "datasentinel-connectors-base",
+  "datasentinel-engine",
+  "datasentinel-anomaly",
+  "pydantic>=2.14,<3",
+  "pydantic-settings>=2.10,<3",
+  "croniter>=6,<7",
+  "cryptography>=51,<52",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_application"]

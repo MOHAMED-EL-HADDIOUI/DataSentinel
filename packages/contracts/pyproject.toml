@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-contracts"
+version = "0.1.0"
+description = "Versioned YAML/JSON data contracts: parsing, validation, rule schemas."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "datasentinel-domain",
+  "pydantic>=2.14,<3",
+  "pyyaml>=6.0,<7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_contracts"]

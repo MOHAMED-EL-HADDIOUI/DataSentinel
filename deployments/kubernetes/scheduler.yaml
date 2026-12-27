@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scheduler
+  labels:
+    app: datasentinel-scheduler
+    app.kubernetes.io/part-of: datasentinel
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: datasentinel-scheduler
+  template:
+    metadata:
+      labels:
+        app: datasentinel-scheduler
+        app.kubernetes.io/part-of: datasentinel
+    spec:
+      serviceAccountName: datasentinel
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: scheduler
+          image: ghcr.io/your-org/datasentinel-api:0.1.0
+          command:
+            - celery
+            - -A
+            - datasentinel_worker.celery_app:celery_app
+            - beat
+            - --loglevel=INFO
+            - --schedule=/tmp/celerybeat-schedule
+          envFrom:
+            - configMapRef:
+                name: datasentinel-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: DATABASE_URL_APP
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: SESSION_SECRET
+            - name: DATASENTINEL_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: DATASENTINEL_ENCRYPTION_KEY
+            - name: DATASENTINEL_METRICS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: datasentinel-secrets
+                  key: DATASENTINEL_METRICS_TOKEN
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-sdk"
+version = "0.1.0"
+description = "DataSentinel Python SDK and developer CLI."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "httpx>=0.29,<1",
+  "pydantic>=2.14,<3",
+  "typer>=0.20,<1",
+  "datasentinel-contracts",
+  "datasentinel-engine",
+  "datasentinel-anomaly",
+  "datasentinel-connectors-files",
+  "datasentinel-connectors-duckdb",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel"]
+
+[project.scripts]
+datasentinel = "datasentinel.cli:main"

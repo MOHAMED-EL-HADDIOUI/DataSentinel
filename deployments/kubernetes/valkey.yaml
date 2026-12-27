@@ -1,0 +1,64 @@
+# Single Valkey instance for the Celery broker/result backend and distributed
+# rate limiter. Use a managed Redis/Valkey service for HA production deployments.
+apiVersion: v1
+kind: Service
+metadata:
+  name: valkey
+  labels:
+    app: datasentinel-valkey
+    app.kubernetes.io/part-of: datasentinel
+spec:
+  selector:
+    app: datasentinel-valkey
+  ports:
+    - name: valkey
+      port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: valkey
+  labels:
+    app: datasentinel-valkey
+    app.kubernetes.io/part-of: datasentinel
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: datasentinel-valkey
+  template:
+    metadata:
+      labels:
+        app: datasentinel-valkey
+        app.kubernetes.io/part-of: datasentinel
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: valkey
+          image: valkey/valkey:9-alpine
+          args: ["valkey-server", "--appendonly", "no", "--save", ""]
+          ports:
+            - name: valkey
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["valkey-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["valkey-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

@@ -1,0 +1,160 @@
+name: datasentinel
+
+# Resource limits are sized for local/single-host deployments (profile B).
+# Raise them for profile C or when profiling very wide/large sources.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: datasentinel-postgres
+    environment:
+      POSTGRES_USER: datasentinel
+      POSTGRES_PASSWORD: datasentinel
+      POSTGRES_DB: datasentinel
+      DATASENTINEL_APP_DB_USER: datasentinel_app
+      DATASENTINEL_APP_DB_PASSWORD: ${DATASENTINEL_APP_DB_PASSWORD:-datasentinel_app}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deployments/postgres/init-app-role.sh:/docker-entrypoint-initdb.d/10-datasentinel-app-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datasentinel -d datasentinel"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+  valkey:
+    image: valkey/valkey:9-alpine
+    container_name: datasentinel-valkey
+    command: ["valkey-server", "--appendonly", "no", "--save", ""]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  api:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: deployments/docker/api.Dockerfile
+    container_name: datasentinel-api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://datasentinel_app:${DATASENTINEL_APP_DB_PASSWORD:-datasentinel_app}@postgres:5432/datasentinel
+      MIGRATION_DATABASE_URL: postgresql+psycopg://datasentinel:datasentinel@postgres:5432/datasentinel
+      CELERY_BROKER_URL: redis://valkey:6379/0
+      CELERY_RESULT_BACKEND: redis://valkey:6379/1
+      DATASENTINEL_ALLOW_PRIVATE_SOURCE_HOSTS: "true"
+      DATASENTINEL_ALLOWED_FILE_ROOTS: /app/examples/sample-data,/tmp/datasentinel
+      SESSION_SECRET: local-compose-session-secret-change-in-production
+    command: ["sh", "-c", "alembic upgrade head && uvicorn datasentinel_api.main:create_app --factory --host 0.0.0.0 --port 8000"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+  worker:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: deployments/docker/api.Dockerfile
+    container_name: datasentinel-worker
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://datasentinel_app:${DATASENTINEL_APP_DB_PASSWORD:-datasentinel_app}@postgres:5432/datasentinel
+      CELERY_BROKER_URL: redis://valkey:6379/0
+      CELERY_RESULT_BACKEND: redis://valkey:6379/1
+      DATASENTINEL_ALLOW_PRIVATE_SOURCE_HOSTS: "true"
+      DATASENTINEL_ALLOWED_FILE_ROOTS: /app/examples/sample-data,/tmp/datasentinel
+      SESSION_SECRET: local-compose-session-secret-change-in-production
+    command: ["celery", "-A", "datasentinel_worker.celery_app:celery_app", "worker", "-Q", "datasentinel", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      api:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  scheduler:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: deployments/docker/api.Dockerfile
+    container_name: datasentinel-scheduler
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://datasentinel_app:${DATASENTINEL_APP_DB_PASSWORD:-datasentinel_app}@postgres:5432/datasentinel
+      CELERY_BROKER_URL: redis://valkey:6379/0
+      CELERY_RESULT_BACKEND: redis://valkey:6379/1
+      DATASENTINEL_ALLOW_PRIVATE_SOURCE_HOSTS: "true"
+      SESSION_SECRET: local-compose-session-secret-change-in-production
+    command: ["celery", "-A", "datasentinel_worker.celery_app:celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 384M
+
+  web:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: deployments/docker/web.Dockerfile
+    container_name: datasentinel-web
+    environment:
+      DATASENTINEL_API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_API_BASE_URL: /api/backend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+
+volumes:
+  pgdata:

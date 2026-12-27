@@ -1,0 +1,37 @@
+version: 1
+asset:
+  source: files
+  name: orders.csv
+  owner: data-platform
+  tags: [finance, integrity]
+  description: Extended integrity checks — date parsing, customer referential integrity and amount distribution drift.
+schedule:
+  mode: orchestrator
+checks:
+  - id: orders-created-at-parseable
+    type: date_parseable
+    column: created_at
+    target: timestamp
+    allow_null: false
+    severity: error
+    remediation: Ingest order timestamps as ISO-8601 values with a timezone.
+
+  - id: orders-customer-ref
+    type: referential_integrity
+    column: customer_id
+    references_asset: customers.csv
+    references_column: customer_id
+    allow_null: true
+    severity: error
+    remediation: Backfill or quarantine orders whose customer_id does not exist in customers.csv.
+
+  - id: orders-amount-distribution
+    type: distribution_drift
+    column: total_amount
+    method: psi
+    threshold: 0.2
+    bins: 10
+    min: 0
+    max: 500
+    severity: warning
+    remediation: Investigate pipelines or pricing changes that shift the order amount distribution.

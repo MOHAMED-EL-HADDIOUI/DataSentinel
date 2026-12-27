@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datasentinel-connectors-s3"
+version = "0.1.0"
+description = "S3-compatible object storage connector (DuckDB scans via presigned URLs)."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "boto3>=1.35,<2",
+  "datasentinel-connectors-base",
+  "datasentinel-connectors-duckdb",
+  "datasentinel-domain",
+  "datasentinel-profiler",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["datasentinel_connectors_s3"]

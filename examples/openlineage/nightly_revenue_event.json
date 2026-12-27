@@ -1,0 +1,14 @@
+{
+  "eventType": "COMPLETE",
+  "eventTime": "2026-12-20T02:15:00Z",
+  "run": { "runId": "nightly-revenue-2026-12-20" },
+  "job": { "namespace": "airflow://warehouse", "name": "nightly_revenue" },
+  "inputs": [
+    { "namespace": "postgres://warehouse", "name": "analytics.orders" },
+    { "namespace": "csv://files", "name": "customers.csv" }
+  ],
+  "outputs": [
+    { "namespace": "duckdb://analytics", "name": "main.daily_revenue" }
+  ],
+  "producer": "https://github.com/example/airflow-dags/blob/main/dags/revenue.py"
+}

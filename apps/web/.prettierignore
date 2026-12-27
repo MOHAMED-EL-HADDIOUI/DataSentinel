@@ -1,0 +1,8 @@
+.next/
+node_modules/
+out/
+test-results/
+playwright-report/
+e2e/.auth/
+lib/api/openapi.json
+next-env.d.ts

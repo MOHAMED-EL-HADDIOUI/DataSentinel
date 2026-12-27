@@ -1,0 +1,55 @@
+name: DataSentinel contract checks
+
+on:
+  pull_request:
+    paths:
+      - "contracts/**"
+      - "examples/contracts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: Install DataSentinel CLI
+        run: uv sync --all-packages --frozen
+      # Offline schema validation — needs no server, database or credentials.
+      - name: Validate contract files offline
+        run: |
+          for f in contracts/*.yml examples/contracts/*.yml; do
+            [ -f "$f" ] || continue
+            uv run datasentinel contract validate "$f"
+          done
+      # Server-backed check run. Configure DATASENTINEL_URL (repository variable) and
+      # DATASENTINEL_API_KEY (repository secret, scoped to runs:read, runs:create, contracts:read, assets:read).
+      - name: Check server configuration
+        id: server
+        env:
+          DATASENTINEL_URL: ${{ vars.DATASENTINEL_URL }}
+          DATASENTINEL_API_KEY: ${{ secrets.DATASENTINEL_API_KEY }}
+        run: |
+          if [ -n "$DATASENTINEL_URL" ] && [ -n "$DATASENTINEL_API_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run contracts against DataSentinel
+        if: steps.server.outputs.enabled == 'true'
+        env:
+          DATASENTINEL_URL: ${{ vars.DATASENTINEL_URL }}
+          DATASENTINEL_API_KEY: ${{ secrets.DATASENTINEL_API_KEY }}
+        run: |
+          for f in contracts/*.yml examples/contracts/*.yml; do
+            [ -f "$f" ] || continue
+            name="$(basename "$f" .yml | tr '_' '-')"
+            uv run datasentinel check "$f" --name "$name" --wait
+          done
