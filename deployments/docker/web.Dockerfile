@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1.7
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 RUN npm install -g pnpm@12.15.0
 WORKDIR /repo
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY apps/web/package.json apps/web/package.json
 RUN pnpm install --frozen-lockfile --filter web...
 
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 RUN npm install -g pnpm@12.15.0
 WORKDIR /repo
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -16,7 +16,7 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY apps/web ./apps/web
 RUN pnpm --filter web build
 
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
