@@ -19,7 +19,7 @@ dependencies = [
   "datasentinel-connectors-factory",
   "celery[redis]>=5.7,<6",
   "pydantic-settings>=2.10,<3",
-  "redis>=6.4,<8",
+  "redis>=6.4,<9",
   "opentelemetry-instrumentation-celery>=0.59,<1",
 ]
 
