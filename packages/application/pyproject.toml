@@ -15,7 +15,7 @@ dependencies = [
   "datasentinel-anomaly",
   "pydantic>=2.14,<3",
   "pydantic-settings>=2.10,<3",
-  "croniter>=6,<7",
+  "croniter>=6,<9",
   "cryptography>=51,<52",
 ]
 
